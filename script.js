@@ -238,7 +238,10 @@ const shareLookBtn = document.getElementById("shareLookBtn");
 const prevLookBtn = document.getElementById("prevLookBtn");
 const nextLookBtn = document.getElementById("nextLookBtn");
 const modelsStage = document.getElementById("modelsStage");
-const mobileLookCue = document.getElementById("mobileLookCue");
+const mobileLookDots = document.getElementById("mobileLookDots");
+const mobileDeckKicker = document.getElementById("mobileDeckKicker");
+const mobileDeckTitle = document.getElementById("mobileDeckTitle");
+const mobileShopPill = document.getElementById("mobileShopPill");
 
 const productsPanel = document.getElementById("productsPanel");
 const productsList = document.getElementById("productsList");
@@ -279,6 +282,7 @@ const toastEl = document.getElementById("toast");
 
 let activeLookIndex = null;
 let tappedIndex = null;
+let mobileFocusIndex = 2; // Center model (Look 03) highlighted by default on mobile
 let isAnimating = false;
 let bag = loadBag();
 let selectedSizes = {}; // { [productId]: size }
@@ -438,16 +442,17 @@ function renderModels() {
       showCursorLabel(false);
     });
 
-    // Click & Two-Tap Touch Behavior
-    btn.addEventListener("click", (e) => {
+    // Click & Mobile 3D Deck Behavior
+    btn.addEventListener("click", () => {
       if (activeLookIndex !== null || isAnimating) return;
 
-      // Detect touch interaction (coarse pointer or recent touch)
-      const isTouch = e.pointerType === "touch" || window.matchMedia("(hover: none)").matches;
-      if (isTouch && tappedIndex !== index) {
-        e.preventDefault();
-        tappedIndex = index;
-        applyHomeHighlight(index);
+      if (isMobileLayout()) {
+        if (mobileFocusIndex !== index) {
+          mobileFocusIndex = index;
+          layoutMobileDeck(false);
+          return;
+        }
+        openLook(index);
         return;
       }
 
@@ -458,6 +463,85 @@ function renderModels() {
 
     modelsStage.appendChild(slot);
   });
+
+  renderMobileDeckDots();
+}
+
+function renderMobileDeckDots() {
+  if (!mobileLookDots) return;
+  mobileLookDots.innerHTML = "";
+  DATA.forEach((look, index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "mobile-dot-btn";
+    dot.textContent = padIndex(index);
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `${look.kicker}: ${look.name}`);
+    dot.addEventListener("click", () => {
+      if (activeLookIndex !== null || isAnimating) return;
+      mobileFocusIndex = index;
+      layoutMobileDeck(false);
+    });
+    mobileLookDots.appendChild(dot);
+  });
+  updateMobileDeckUI();
+}
+
+function updateMobileDeckUI() {
+  const look = DATA[mobileFocusIndex];
+  if (!look || !mobileDeckKicker) return;
+  mobileDeckKicker.textContent = `${look.kicker.toUpperCase()} · SWIPE`;
+  mobileDeckTitle.textContent = look.name;
+  const dots = mobileLookDots.querySelectorAll(".mobile-dot-btn");
+  dots.forEach((d, i) => {
+    const isActive = i === mobileFocusIndex;
+    d.classList.toggle("is-active", isActive);
+    d.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+}
+
+function getMobileDeckTarget(index) {
+  const d = index - mobileFocusIndex;
+  const absD = Math.abs(d);
+  if (d === 0) {
+    return { xPercent: -50, x: 0, y: 0, scale: 1, opacity: 1, filter: "blur(0px)", z: 30 };
+  }
+  if (absD === 1) {
+    return { xPercent: -50, x: d * 96, y: 12, scale: 0.78, opacity: 0.58, filter: "blur(1.5px)", z: 20 };
+  }
+  return { xPercent: -50, x: d * 82, y: 24, scale: 0.62, opacity: 0.24, filter: "blur(3px)", z: 10 };
+}
+
+function layoutMobileDeck(immediate = false, customDuration = 0.62) {
+  if (!isMobileLayout()) return;
+  updateMobileDeckUI();
+  const slots = getModelSlots();
+  slots.forEach((slot, i) => {
+    const t = getMobileDeckTarget(i);
+    slot.style.zIndex = String(t.z);
+    if (immediate) {
+      gsap.set(slot, {
+        xPercent: t.xPercent,
+        x: t.x,
+        y: t.y,
+        scale: t.scale,
+        opacity: t.opacity,
+        filter: t.filter
+      });
+    } else {
+      gsap.to(slot, {
+        xPercent: t.xPercent,
+        x: t.x,
+        y: t.y,
+        scale: t.scale,
+        opacity: t.opacity,
+        filter: t.filter,
+        duration: dur(customDuration),
+        ease: "power3.out",
+        overwrite: "auto"
+      });
+    }
+  });
 }
 
 function getModelSlots() {
@@ -466,6 +550,31 @@ function getModelSlots() {
 
 function playEntranceAnimation() {
   const slots = getModelSlots();
+
+  if (isMobileLayout()) {
+    updateMobileDeckUI();
+    slots.forEach((slot, i) => {
+      const t = getMobileDeckTarget(i);
+      slot.style.zIndex = String(t.z);
+      gsap.fromTo(
+        slot,
+        { xPercent: t.xPercent, x: t.x, y: t.y + 42, scale: t.scale, opacity: 0, filter: "blur(12px)" },
+        {
+          xPercent: t.xPercent,
+          x: t.x,
+          y: t.y,
+          scale: t.scale,
+          opacity: t.opacity,
+          filter: t.filter,
+          duration: dur(0.85),
+          delay: prefersReducedMotion ? 0 : Math.abs(i - mobileFocusIndex) * 0.08,
+          ease: "power3.out"
+        }
+      );
+    });
+    return;
+  }
+
   gsap.fromTo(
     slots,
     { opacity: 0, y: 40, filter: "blur(12px)" },
@@ -482,6 +591,7 @@ function playEntranceAnimation() {
 }
 
 function applyHomeHighlight(hoveredIndex) {
+  if (isMobileLayout()) return;
   const slots = getModelSlots();
   slots.forEach((slot, i) => {
     if (i === hoveredIndex) {
@@ -508,15 +618,10 @@ function applyHomeHighlight(hoveredIndex) {
       });
     }
   });
-
-  if (mobileLookCue && isMobileLayout()) {
-    const look = DATA[hoveredIndex];
-    mobileLookCue.textContent = `${look.kicker} · ${look.name} — Tap to shop →`;
-    mobileLookCue.classList.add("is-active-cue");
-  }
 }
 
 function clearHomeHighlight() {
+  if (isMobileLayout()) return;
   const slots = getModelSlots();
   slots.forEach((slot, i) => {
     slot.style.zIndex = String(10 + i);
@@ -531,36 +636,33 @@ function clearHomeHighlight() {
       clearProps: "filter"
     });
   });
-
-  if (mobileLookCue) {
-    mobileLookCue.textContent = "Tap a look to preview";
-    mobileLookCue.classList.remove("is-active-cue");
-  }
 }
 
 /* ============================================================================
  * LOOK VIEW (OPEN / SWITCH / BACK)
  * ============================================================================ */
 function computeActiveModelTransform(slot) {
+  if (isMobileLayout()) {
+    return {
+      xPercent: -50,
+      x: 0,
+      y: 0,
+      scale: 1.03
+    };
+  }
+
   const stageRect = modelsStage.getBoundingClientRect();
   const slotRect = slot.getBoundingClientRect();
   const currentX = Number(gsap.getProperty(slot, "x")) || 0;
   // Unscaled center of slot at x=0
   const unscaledCenter = slotRect.left + slotRect.width / 2 - currentX;
 
-  if (isMobileLayout()) {
-    return {
-      x: stageRect.left + stageRect.width * 0.5 - unscaledCenter,
-      y: 0,
-      scale: 1.03
-    };
-  }
-
   // Centre-left on desktop so the left look title and right product list both have generous air
   const targetRatio = window.innerWidth <= 1100 ? 0.35 : 0.38;
   const targetCenter = stageRect.left + stageRect.width * targetRatio;
   // Slight downward shift when scaling 1.3x from bottom so top of head clears header comfortably
   return {
+    xPercent: 0,
     x: targetCenter - unscaledCenter,
     y: 26,
     scale: 1.28
@@ -747,13 +849,14 @@ function openLook(index) {
   // Drift non-selected models outward with blur & fade
   slots.forEach((slot, i) => {
     if (i === index) return;
-    const driftX = i < index ? -95 : 95;
+    const driftX = isMobileLayout() ? (i < index ? -160 : 160) : (i < index ? -95 : 95);
     tl.to(
       slot,
       {
+        xPercent: isMobileLayout() ? -50 : 0,
         x: driftX,
         y: 0,
-        scale: 0.94,
+        scale: isMobileLayout() ? 0.72 : 0.94,
         opacity: 0,
         filter: "blur(8px)",
         duration: dur(0.85),
@@ -763,10 +866,11 @@ function openLook(index) {
     );
   });
 
-  // Animate chosen model to centre-left and scale ~1.3x
+  // Animate chosen model to centre-left (desktop) or center (mobile)
   tl.to(
     chosenSlot,
     {
+      xPercent: target.xPercent,
       x: target.x,
       y: target.y,
       scale: target.scale,
@@ -882,6 +986,7 @@ function switchLook(direction) {
     nextSlot.querySelector(".model-btn").tabIndex = 0;
 
     gsap.set(nextSlot, {
+      xPercent: target.xPercent,
       x: target.x + direction * 24,
       y: target.y,
       scale: target.scale,
@@ -950,13 +1055,11 @@ function closeLook() {
   const currentSlot = slots[activeLookIndex];
   const currentLayer = currentSlot.querySelector(".hotspot-layer");
 
+  const previousIndex = activeLookIndex;
   activeLookIndex = null;
   tappedIndex = null;
+  mobileFocusIndex = previousIndex;
   syncUrlWithLook(null);
-  if (mobileLookCue) {
-    mobileLookCue.textContent = "Tap a look to preview";
-    mobileLookCue.classList.remove("is-active-cue");
-  }
 
   const tl = gsap.timeline({
     onComplete: () => {
@@ -967,7 +1070,9 @@ function closeLook() {
       productsPanel.setAttribute("aria-hidden", "true");
       slots.forEach((s, i) => {
         s.classList.remove("is-active-look");
-        s.style.zIndex = String(10 + i);
+        if (!isMobileLayout()) {
+          s.style.zIndex = String(10 + i);
+        }
         s.querySelector(".model-btn").tabIndex = 0;
         s.querySelector(".hotspot-layer").setAttribute("aria-hidden", "true");
       });
@@ -990,21 +1095,44 @@ function closeLook() {
     dur(0.25)
   );
 
-  // Smoothly return all 5 models to the shared group row
-  tl.to(
-    slots,
-    {
-      x: 0,
-      y: 0,
-      scale: 1,
-      opacity: 1,
-      filter: "blur(0px)",
-      duration: dur(0.9),
-      ease: "power3.inOut",
-      clearProps: "filter"
-    },
-    dur(0.08)
-  );
+  // Smoothly return all 5 models to the Home View (3D Runway Deck on mobile, row on desktop)
+  if (isMobileLayout()) {
+    updateMobileDeckUI();
+    slots.forEach((slot, i) => {
+      const t = getMobileDeckTarget(i);
+      slot.style.zIndex = String(t.z);
+      tl.to(
+        slot,
+        {
+          xPercent: t.xPercent,
+          x: t.x,
+          y: t.y,
+          scale: t.scale,
+          opacity: t.opacity,
+          filter: t.filter,
+          duration: dur(0.85),
+          ease: "power3.inOut"
+        },
+        dur(0.08)
+      );
+    });
+  } else {
+    tl.to(
+      slots,
+      {
+        xPercent: 0,
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        filter: "blur(0px)",
+        duration: dur(0.9),
+        ease: "power3.inOut",
+        clearProps: "filter"
+      },
+      dur(0.08)
+    );
+  }
 }
 
 /* ============================================================================
@@ -1382,47 +1510,42 @@ copyPhoneBtn.addEventListener("click", () => copyFieldText(CONTACT_INFO.phoneDis
 copyAddressBtn.addEventListener("click", () => copyFieldText(CONTACT_INFO.address, copyAddressBtn, "atelier address"));
 contactForm.addEventListener("submit", handleContactSubmit);
 
-// Mobile cue pill opens highlighted look directly
-mobileLookCue.addEventListener("click", () => {
-  if (activeLookIndex === null && tappedIndex !== null) {
-    const idx = tappedIndex;
-    tappedIndex = null;
-    openLook(idx);
-  }
-});
+// Mobile Shop Look pill opens the currently centered runway model
+if (mobileShopPill) {
+  mobileShopPill.addEventListener("click", () => {
+    if (activeLookIndex === null && !isAnimating) {
+      openLook(mobileFocusIndex);
+    }
+  });
+}
 
-// Touch swipe left/right in Look View to switch looks seamlessly
+// Touch swipe left/right on stage (flips 3D runway deck on Home View, switches look in Look View)
 let touchStartX = null;
 let touchStartY = null;
 modelsStage.addEventListener("touchstart", (e) => {
-  if (activeLookIndex === null || e.touches.length !== 1) return;
+  if (e.touches.length !== 1) return;
   touchStartX = e.touches[0].clientX;
   touchStartY = e.touches[0].clientY;
 }, { passive: true });
 
 modelsStage.addEventListener("touchend", (e) => {
-  if (activeLookIndex === null || touchStartX === null || e.changedTouches.length !== 1) return;
+  if (touchStartX === null || e.changedTouches.length !== 1) return;
   const dx = e.changedTouches[0].clientX - touchStartX;
   const dy = e.changedTouches[0].clientY - touchStartY;
   touchStartX = null;
   touchStartY = null;
-  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-    switchLook(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+    if (activeLookIndex !== null) {
+      switchLook(dx < 0 ? 1 : -1);
+    } else if (isMobileLayout()) {
+      const nextIdx = Math.max(0, Math.min(DATA.length - 1, mobileFocusIndex + (dx < 0 ? 1 : -1)));
+      if (nextIdx !== mobileFocusIndex) {
+        mobileFocusIndex = nextIdx;
+        layoutMobileDeck(false);
+      }
+    }
   }
 }, { passive: true });
-
-// Dismiss touch highlight when tapping outside a model or cue pill
-document.addEventListener("pointerdown", (e) => {
-  if (
-    activeLookIndex === null &&
-    tappedIndex !== null &&
-    !e.target.closest(".model-slot") &&
-    !e.target.closest(".mobile-look-cue")
-  ) {
-    tappedIndex = null;
-    clearHomeHighlight();
-  }
-});
 
 // Keyboard navigation
 document.addEventListener("keydown", (e) => {
@@ -1453,13 +1576,26 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Keep active model aligned cleanly on resize
+// Keep active model or mobile deck aligned cleanly on resize
 window.addEventListener("resize", () => {
-  if (activeLookIndex === null) return;
-  const activeSlot = getModelSlots()[activeLookIndex];
+  const slots = getModelSlots();
+  if (activeLookIndex === null) {
+    if (isMobileLayout()) {
+      layoutMobileDeck(true);
+    } else {
+      slots.forEach((s, i) => {
+        s.style.zIndex = String(10 + i);
+        gsap.set(s, { clearProps: "xPercent,x,y,scale,opacity,filter" });
+        gsap.set(s, { opacity: 1 });
+      });
+    }
+    return;
+  }
+
+  const activeSlot = slots[activeLookIndex];
   if (!activeSlot) return;
   const target = computeActiveModelTransform(activeSlot);
-  gsap.set(activeSlot, { x: target.x, y: target.y, scale: target.scale });
+  gsap.set(activeSlot, { xPercent: target.xPercent, x: target.x, y: target.y, scale: target.scale });
 });
 
 async function init() {

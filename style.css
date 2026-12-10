@@ -1352,7 +1352,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.mobile-look-cue {
+.mobile-deck-bar {
   display: none;
 }
 
@@ -1417,8 +1417,9 @@ button:focus-visible {
   }
 
   .models-stage {
-    height: min(49dvh, 94vw);
-    min-height: 270px;
+    position: relative;
+    height: clamp(330px, 52dvh, 465px);
+    min-height: 290px;
   }
 
   .stage.is-detail .models-stage {
@@ -1428,39 +1429,109 @@ button:focus-visible {
   }
 
   .model-slot {
-    margin: 0 -18.5vw;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    height: 100%;
+    margin: 0;
   }
 
-  .mobile-look-cue {
-    display: inline-flex;
+  .mobile-deck-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+    position: relative;
+    z-index: 35;
+  }
+
+  .stage.is-detail .mobile-deck-bar {
+    display: none;
+  }
+
+  .mobile-look-dots {
+    display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 12px;
-    padding: 8px 16px;
+    gap: 6px;
+  }
+
+  .mobile-dot-btn {
+    height: 28px;
+    min-width: 36px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background-color: rgba(255, 255, 255, 0.56);
-    backdrop-filter: blur(8px);
-    font-size: 10.5px;
+    background-color: rgba(255, 255, 255, 0.52);
+    font-size: 10px;
     font-weight: 400;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    transition: all 0.25s ease;
+  }
+
+  .mobile-dot-btn.is-active {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .mobile-deck-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px 10px 15px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background-color: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(10px);
+  }
+
+  .mobile-deck-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mobile-deck-kicker {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);
-    max-width: 100%;
+  }
+
+  .mobile-deck-title {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   }
 
-  .mobile-look-cue.is-active-cue {
+  .mobile-shop-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 999px;
     background-color: var(--accent);
-    border-color: var(--accent);
     color: var(--accent-ink);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
-  .stage.is-detail .mobile-look-cue {
-    display: none;
+  .mobile-shop-pill:active {
+    transform: scale(0.97);
   }
 
   .products-panel {

@@ -100,10 +100,19 @@
       <!-- 5 Full-Body Model Cutouts -->
       <section class="models-stage" id="modelsStage" aria-label="Featured looks"></section>
 
-      <!-- Mobile Touch Cue Pill (Home View) -->
-      <button type="button" class="mobile-look-cue" id="mobileLookCue" aria-live="polite">
-        Tap a look to preview
-      </button>
+      <!-- Mobile Interactive Runway Controls (Home View only) -->
+      <div class="mobile-deck-bar" id="mobileDeckBar">
+        <div class="mobile-look-dots" id="mobileLookDots" role="tablist" aria-label="Choose a look"></div>
+        <div class="mobile-deck-action-row">
+          <div class="mobile-deck-meta">
+            <span class="mobile-deck-kicker" id="mobileDeckKicker">LOOK 03 · SWIPE</span>
+            <span class="mobile-deck-title" id="mobileDeckTitle">Soft Tailoring</span>
+          </div>
+          <button type="button" class="mobile-shop-pill" id="mobileShopPill">
+            Shop Look <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </div>
 
       <!-- Right-Side Vertical Product List (Desktop) / Bottom Sheet (Mobile) -->
       <aside class="products-panel" id="productsPanel" aria-label="Shop items in this look" aria-hidden="true">
