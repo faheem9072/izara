@@ -238,6 +238,7 @@ const shareLookBtn = document.getElementById("shareLookBtn");
 const prevLookBtn = document.getElementById("prevLookBtn");
 const nextLookBtn = document.getElementById("nextLookBtn");
 const modelsStage = document.getElementById("modelsStage");
+const mobileLookCue = document.getElementById("mobileLookCue");
 
 const productsPanel = document.getElementById("productsPanel");
 const productsList = document.getElementById("productsList");
@@ -507,6 +508,12 @@ function applyHomeHighlight(hoveredIndex) {
       });
     }
   });
+
+  if (mobileLookCue && isMobileLayout()) {
+    const look = DATA[hoveredIndex];
+    mobileLookCue.textContent = `${look.kicker} · ${look.name} — Tap to shop →`;
+    mobileLookCue.classList.add("is-active-cue");
+  }
 }
 
 function clearHomeHighlight() {
@@ -524,6 +531,11 @@ function clearHomeHighlight() {
       clearProps: "filter"
     });
   });
+
+  if (mobileLookCue) {
+    mobileLookCue.textContent = "Tap a look to preview";
+    mobileLookCue.classList.remove("is-active-cue");
+  }
 }
 
 /* ============================================================================
@@ -533,7 +545,6 @@ function computeActiveModelTransform(slot) {
   const stageRect = modelsStage.getBoundingClientRect();
   const slotRect = slot.getBoundingClientRect();
   const currentX = Number(gsap.getProperty(slot, "x")) || 0;
-  const currentScale = Number(gsap.getProperty(slot, "scale")) || 1;
   // Unscaled center of slot at x=0
   const unscaledCenter = slotRect.left + slotRect.width / 2 - currentX;
 
@@ -541,7 +552,7 @@ function computeActiveModelTransform(slot) {
     return {
       x: stageRect.left + stageRect.width * 0.5 - unscaledCenter,
       y: 0,
-      scale: 1.12
+      scale: 1.03
     };
   }
 
@@ -942,6 +953,10 @@ function closeLook() {
   activeLookIndex = null;
   tappedIndex = null;
   syncUrlWithLook(null);
+  if (mobileLookCue) {
+    mobileLookCue.textContent = "Tap a look to preview";
+    mobileLookCue.classList.remove("is-active-cue");
+  }
 
   const tl = gsap.timeline({
     onComplete: () => {
@@ -1367,9 +1382,43 @@ copyPhoneBtn.addEventListener("click", () => copyFieldText(CONTACT_INFO.phoneDis
 copyAddressBtn.addEventListener("click", () => copyFieldText(CONTACT_INFO.address, copyAddressBtn, "atelier address"));
 contactForm.addEventListener("submit", handleContactSubmit);
 
-// Dismiss touch highlight when tapping outside a model
+// Mobile cue pill opens highlighted look directly
+mobileLookCue.addEventListener("click", () => {
+  if (activeLookIndex === null && tappedIndex !== null) {
+    const idx = tappedIndex;
+    tappedIndex = null;
+    openLook(idx);
+  }
+});
+
+// Touch swipe left/right in Look View to switch looks seamlessly
+let touchStartX = null;
+let touchStartY = null;
+modelsStage.addEventListener("touchstart", (e) => {
+  if (activeLookIndex === null || e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+modelsStage.addEventListener("touchend", (e) => {
+  if (activeLookIndex === null || touchStartX === null || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  touchStartX = null;
+  touchStartY = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    switchLook(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+// Dismiss touch highlight when tapping outside a model or cue pill
 document.addEventListener("pointerdown", (e) => {
-  if (activeLookIndex === null && tappedIndex !== null && !e.target.closest(".model-slot")) {
+  if (
+    activeLookIndex === null &&
+    tappedIndex !== null &&
+    !e.target.closest(".model-slot") &&
+    !e.target.closest(".mobile-look-cue")
+  ) {
     tappedIndex = null;
     clearHomeHighlight();
   }
