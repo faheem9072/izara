@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Izzarah — Try the Look</title>
+  <link rel="icon" type="image/png" href="assets/izzarah-emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Subtle paper grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal preloader while assets load -->
+  <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading Izzarah lookbook">
+    <div class="loader-inner">
+      <img src="assets/izzarah-emblem.png" alt="IZZARAH" class="loader-emblem">
+      <span class="loader-wordmark">IZZARAH</span>
+      <div class="loader-track">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom mouse-following label for desktop hover -->
+  <div class="cursor-label" id="cursorLabel" aria-hidden="true">View look</div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="header-bar">
+        <button type="button" class="brand-wordmark" id="brandWordmark" aria-label="IZZARAH — Return to all looks">
+          <img src="assets/izzarah-emblem.png" alt="IZZARAH logo" class="brand-emblem">
+          <span class="brand-name">IZZARAH</span>
+        </button>
+
+        <div class="header-actions">
+          <button type="button" class="contact-trigger" id="contactTrigger" aria-label="Open Contact Us drawer" aria-expanded="false">
+            Contact Us
+          </button>
+
+          <button type="button" class="bag-trigger" id="bagTrigger" aria-label="Open shopping bag" aria-expanded="false">
+            <svg class="bag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 7h12l1 13H5L6 7z"></path>
+              <path d="M9 7V6a3 3 0 0 1 6 0v1"></path>
+            </svg>
+            <span class="bag-label">Bag</span>
+            <span class="bag-count" id="bagCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crossfading Hero / Look Heading -->
+      <div class="heading-stack">
+        <div class="heading-home" id="headingHome">
+          <h1 class="hero-title">Try the Look.</h1>
+          <p class="hero-subtitle">Pick a look. Shop every piece.</p>
+        </div>
+
+        <div class="heading-look" id="headingLook" aria-hidden="true">
+          <div class="look-meta-row">
+            <span class="look-counter" id="lookCounter">01 / 05</span>
+            <span class="look-kicker" id="lookKicker">Look 01</span>
+          </div>
+          <h2 class="look-title" id="lookTitle">Atelier Trench</h2>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage" id="stage">
+      <div class="stage-light" aria-hidden="true"></div>
+
+      <!-- Detail View Controls (Back + Utility + Prev/Next) -->
+      <div class="detail-controls" id="detailControls" aria-hidden="true">
+        <button type="button" class="back-btn" id="backBtn" aria-label="Back to all looks">
+          <span aria-hidden="true">&#8592;</span>
+          <span>Back</span>
+        </button>
+
+        <div class="look-arrows" role="group" aria-label="Look actions and navigation">
+          <button type="button" class="utility-pill-btn" id="sizeGuideBtn" aria-label="Open size guide" aria-expanded="false">
+            Size Guide
+          </button>
+          <button type="button" class="utility-pill-btn" id="shareLookBtn" aria-label="Copy link to this look">
+            Share
+          </button>
+          <button type="button" class="arrow-btn" id="prevLookBtn" aria-label="Previous look">
+            <span aria-hidden="true">&#8592;</span>
+          </button>
+          <button type="button" class="arrow-btn" id="nextLookBtn" aria-label="Next look">
+            <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Full-Body Model Cutouts -->
+      <section class="models-stage" id="modelsStage" aria-label="Featured looks"></section>
+
+      <!-- Right-Side Vertical Product List (Desktop) / Bottom Sheet (Mobile) -->
+      <aside class="products-panel" id="productsPanel" aria-label="Shop items in this look" aria-hidden="true">
+        <div class="products-list" id="productsList"></div>
+
+        <div class="full-look-bar" id="fullLookBar">
+          <div class="full-look-meta">
+            <span class="full-look-label">Complete look</span>
+            <span class="full-look-total" id="fullLookTotal">$0</span>
+          </div>
+          <button type="button" class="shop-all-btn" id="shopAllBtn">Shop the full look</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <span>Izzarah — Curated Essentials</span>
+      <button type="button" class="footer-contact-btn" id="footerContactBtn">Contact Us</button>
+    </footer>
+  </div>
+
+  <!-- Slide-in Bag Drawer -->
+  <div class="bag-backdrop" id="bagBackdrop" aria-hidden="true"></div>
+  <aside class="bag-drawer" id="bagDrawer" role="dialog" aria-modal="true" aria-labelledby="bagDrawerTitle" aria-hidden="true">
+    <div class="bag-drawer-header">
+      <div>
+        <h2 class="bag-drawer-title" id="bagDrawerTitle">Your Bag</h2>
+        <p class="bag-drawer-subtitle" id="bagDrawerCountText">0 items</p>
+      </div>
+      <button type="button" class="bag-close-btn" id="bagCloseBtn" aria-label="Close bag">
+        <span aria-hidden="true">&#10005;</span>
+      </button>
+    </div>
+
+    <div class="bag-items" id="bagItems"></div>
+
+    <div class="bag-drawer-footer" id="bagFooter">
+      <p class="bag-complimentary-note">Complimentary express delivery &amp; signature Izzarah garment packaging</p>
+      <div class="bag-total-row">
+        <span>Total</span>
+        <span class="bag-total-amount" id="bagTotalAmount">$0</span>
+      </div>
+      <button type="button" class="whatsapp-btn" id="whatsappBtn">
+        Order on WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <!-- Slide-in Contact Us Drawer -->
+  <div class="bag-backdrop" id="contactBackdrop" aria-hidden="true"></div>
+  <aside class="bag-drawer contact-drawer" id="contactDrawer" role="dialog" aria-modal="true" aria-labelledby="contactDrawerTitle" aria-hidden="true">
+    <div class="bag-drawer-header">
+      <div class="contact-drawer-brand">
+        <img src="assets/izzarah-emblem.png" alt="IZZARAH" class="contact-drawer-emblem">
+        <div>
+          <h2 class="bag-drawer-title" id="contactDrawerTitle">Contact Us</h2>
+          <p class="bag-drawer-subtitle">Izzarah Atelier — Sizing, styling &amp; orders</p>
+        </div>
+      </div>
+      <button type="button" class="bag-close-btn" id="contactCloseBtn" aria-label="Close Contact Us drawer">
+        <span aria-hidden="true">&#10005;</span>
+      </button>
+    </div>
+
+    <div class="contact-body">
+      <div class="contact-channels">
+        <button type="button" class="contact-channel-card is-primary" id="contactWhatsappBtn">
+          <div class="channel-text">
+            <span class="channel-kicker">Direct Concierge</span>
+            <span class="channel-value">Chat on WhatsApp</span>
+          </div>
+          <span class="channel-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+
+        <div class="contact-channel-grid">
+          <div class="contact-channel-card">
+            <div class="channel-text">
+              <span class="channel-kicker">Mobile</span>
+              <a href="tel:+15558421930" class="channel-link" id="contactPhoneLink">+1 (555) 842-1930</a>
+            </div>
+            <button type="button" class="copy-pill-btn" id="copyPhoneBtn" aria-label="Copy mobile number">Copy</button>
+          </div>
+
+          <div class="contact-channel-card">
+            <div class="channel-text">
+              <span class="channel-kicker">Atelier Address</span>
+              <p class="channel-address" id="contactAddressText">142 Mercer Atelier Row, Suite 4B, SoHo, New York, NY 10012</p>
+            </div>
+            <button type="button" class="copy-pill-btn" id="copyAddressBtn" aria-label="Copy atelier address">Copy</button>
+          </div>
+
+          <div class="contact-channel-card">
+            <div class="channel-text">
+              <span class="channel-kicker">Email</span>
+              <a href="mailto:concierge@izzarah.com" class="channel-link" id="contactEmailLink">concierge@izzarah.com</a>
+            </div>
+            <button type="button" class="copy-pill-btn" id="copyEmailBtn" aria-label="Copy email address">Copy</button>
+          </div>
+        </div>
+
+        <div class="contact-meta-card">
+          <div>
+            <span class="channel-kicker">Atelier Hours</span>
+            <p class="channel-meta" id="contactHoursText">Mon – Sat, 10:00 – 19:00</p>
+          </div>
+          <div>
+            <span class="channel-kicker">Appointments</span>
+            <p class="channel-meta" id="contactLocationText">Private fittings available</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="contact-form" id="contactForm" novalidate>
+        <h3 class="contact-form-heading">Send an Enquiry</h3>
+
+        <div class="form-row">
+          <label class="form-label" for="contactName">Name</label>
+          <input class="form-input" type="text" id="contactName" name="name" placeholder="Your name" autocomplete="name" required>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="contactReply">Mobile or Email</label>
+          <input class="form-input" type="text" id="contactReply" name="reply" placeholder="+1 (555) ... or you@example.com" required>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="contactTopic">Topic</label>
+          <select class="form-input form-select" id="contactTopic" name="topic">
+            <option value="Sizing & Fit">Sizing &amp; Fit</option>
+            <option value="Order Enquiry">Order Enquiry</option>
+            <option value="Private Styling">Private Styling</option>
+            <option value="Atelier Visit">Atelier Visit</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="contactMessage">Message</label>
+          <textarea class="form-input form-textarea" id="contactMessage" name="message" rows="3" placeholder="Tell us which look or piece you are interested in..." required></textarea>
+        </div>
+
+        <p class="contact-form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="whatsapp-btn" id="contactSubmitBtn">
+          Send Enquiry on WhatsApp
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Size Guide Modal -->
+  <div class="modal-backdrop" id="sizeModalBackdrop" aria-hidden="true"></div>
+  <section class="size-modal" id="sizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle" aria-hidden="true">
+    <div class="size-modal-header">
+      <div>
+        <h2 class="size-modal-title" id="sizeModalTitle">Izzarah Size Guide</h2>
+        <p class="size-modal-subtitle">Tailored measurements in centimetres</p>
+      </div>
+      <button type="button" class="bag-close-btn" id="sizeModalCloseBtn" aria-label="Close size guide">
+        <span aria-hidden="true">&#10005;</span>
+      </button>
+    </div>
+
+    <div class="size-modal-body">
+      <div class="size-table-wrap">
+        <table class="size-table">
+          <thead>
+            <tr>
+              <th>Size</th>
+              <th>Bust</th>
+              <th>Waist</th>
+              <th>Hip</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>XS</td><td>80–84</td><td>62–66</td><td>88–92</td></tr>
+            <tr><td>S</td><td>84–88</td><td>66–70</td><td>92–96</td></tr>
+            <tr><td>M</td><td>88–93</td><td>70–75</td><td>96–101</td></tr>
+            <tr><td>L</td><td>93–99</td><td>75–81</td><td>101–107</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="size-footwear-note">
+        <strong>Footwear (EU 36–40):</strong> True to Italian sizing. Take the next size up if between half sizes.
+      </p>
+    </div>
+  </section>
+
+  <!-- Subtle notification toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- GSAP 3 from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="script.js"></script>
+</body>
+</html>
